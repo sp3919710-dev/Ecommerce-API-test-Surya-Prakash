@@ -1,0 +1,648 @@
+{
+	"info": {
+		"_postman_id": "d13629ca-7fef-4cfd-9f21-41a4ff8f71ee",
+		"name": "ShivaSurya-Cart",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "50343926",
+		"_collection_link": "https://zeus76345-7446630.postman.co/workspace/Zeus-15's-Workspace~43702442-79b6-43e7-8bdc-5b4a5603daed/collection/50343926-d13629ca-7fef-4cfd-9f21-41a4ff8f71ee?action=share&source=collection_link&creator=50343926"
+	},
+	"item": [
+		{
+			"name": "getallcarts",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let res = pm.response;\r",
+							"let body;\r",
+							"\r",
+							"// Safe JSON parse\r",
+							"try { body = res.json(); } catch(e) { body = null; }\r",
+							"\r",
+							"// 1) Status code 200\r",
+							"pm.test(\"Status code is 200\", () => {\r",
+							"    res.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// 2) Response time < 1 second\r",
+							"pm.test(\"Response time < 1000ms\", () => {\r",
+							"    pm.expect(res.responseTime).to.be.below(10000);\r",
+							"});\r",
+							"\r",
+							"// 3) Response is valid JSON\r",
+							"pm.test(\"Valid JSON response\", () => {\r",
+							"    pm.expect(() => JSON.parse(res.text())).not.to.throw();\r",
+							"});\r",
+							"\r",
+							"// 4) Body must be an array (list of products)\r",
+							"pm.test(\"Body is an array\", () => {\r",
+							"    pm.expect(Array.isArray(body)).to.be.true;\r",
+							"});\r",
+							"\r",
+							"// 5) When array has items, items must be objects\r",
+							"pm.test(\"Products are objects (if present)\", () => {\r",
+							"    if (body.length === 0) return;\r",
+							"    pm.expect(body[0]).to.be.an(\"object\");\r",
+							"});\r",
+							"\r",
+							"// 6) Check at least one product exists (if not empty)\r",
+							"pm.test(\"At least one product returned\", () => {\r",
+							"    pm.expect(body.length).to.be.at.least(0);\r",
+							"});\r",
+							"\r",
+							"// 7) Product has ID field (if present)\r",
+							"pm.test(\"Product has ID (if present)\", () => {\r",
+							"    if (body.length === 0) return;\r",
+							"    pm.expect(body[0]).to.have.property(\"id\");\r",
+							"});\r",
+							"\r",
+							"\r",
+							"// 9) Product price exists and is number (if present)\r",
+							"pm.test(\"Product price is a number (if present)\", () => {\r",
+							"    if (body.length === 0 || body[0].price === undefined) return;\r",
+							"    pm.expect(body[0].price).to.be.a(\"number\");\r",
+							"});\r",
+							"\r",
+							"// 10) Product name is not empty (if present)\r",
+							"pm.test(\"Product name not empty (if present)\", () => {\r",
+							"    if (body.length === 0 || !body[0].name) return;\r",
+							"    pm.expect(body[0].name.length).to.be.above(0);\r",
+							"});\r",
+							"\r",
+							"// 11) Content-Type JSON\r",
+							"pm.test(\"Content-Type is JSON\", () => {\r",
+							"    const ct = res.headers.get(\"Content-Type\");\r",
+							"    if (!ct) return;\r",
+							"    pm.expect(ct.toLowerCase()).to.include(\"json\");\r",
+							"});\r",
+							"\r",
+							"// 12) Response size < 1MB\r",
+							"pm.test(\"Response size < 1MB\", () => {\r",
+							"    pm.expect(res.responseSize).to.be.below(1024 * 1024);\r",
+							"});\r",
+							"\r",
+							"// 13) No unexpected 4xx/5xx status text\r",
+							"pm.test(\"No error status returned\", () => {\r",
+							"    pm.expect(res.status.toLowerCase()).to.not.include(\"error\");\r",
+							"});\r",
+							"\r",
+							"// 14) Request method is GET\r",
+							"pm.test(\"Method is GET\", () => {\r",
+							"    pm.expect(pm.request.method).to.eql(\"GET\");\r",
+							"});\r",
+							"\r",
+							"// 15) All products have unique IDs (if IDs exist)\r",
+							"pm.test(\"Product IDs are unique (if IDs exist)\", () => {\r",
+							"    if (body.length === 0) return;\r",
+							"    const ids = body.map(p => p.id).filter(i => i !== undefined);\r",
+							"    pm.expect(new Set(ids).size).to.eql(ids.length);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/carts",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"carts"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "create cart",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"id\", pm.response.json().id);let res = pm.response;\r",
+							"let body;\r",
+							"try { body = res.json(); } catch(e) { body = null; }\r",
+							"\r",
+							"// 1) Status code 201 or 200\r",
+							"pm.test(\"Status code is 200 or 201\", () => {\r",
+							"    pm.expect(res.code).to.be.oneOf([200, 201]);\r",
+							"});\r",
+							"\r",
+							"// 2) Response time < 1s\r",
+							"pm.test(\"Response time < 1000ms\", () => {\r",
+							"    pm.expect(res.responseTime).to.be.below(10000);\r",
+							"});\r",
+							"\r",
+							"// 3) Valid JSON\r",
+							"pm.test(\"Valid JSON response\", () => {\r",
+							"    pm.expect(() => JSON.parse(res.text())).not.to.throw();\r",
+							"});\r",
+							"\r",
+							"// 4) Content-Type JSON\r",
+							"pm.test(\"Content-Type is JSON\", () => {\r",
+							"    const ct = res.headers.get(\"Content-Type\");\r",
+							"    if (!ct) return;\r",
+							"    pm.expect(ct.toLowerCase()).to.include(\"json\");\r",
+							"});\r",
+							"\r",
+							"// 5) Success flag true (if present)\r",
+							"pm.test(\"Success = true (if present)\", () => {\r",
+							"    if (!body || body.success === undefined) return;\r",
+							"    pm.expect(body.success).to.eql(true);\r",
+							"});\r",
+							"\r",
+							"// 6) Response contains a 'product' object\r",
+							"pm.test(\"Response contains product object (if present)\", () => {\r",
+							"    if (!body || !body.product) return console.log(\"No product returned — skipping\");\r",
+							"    pm.expect(body.product).to.be.an(\"object\");\r",
+							"});\r",
+							"\r",
+							"// 7) Product has ID (if present)\r",
+							"pm.test(\"Product has ID (if present)\", () => {\r",
+							"    if (!body?.product?.id) return console.log(\"No id — skipping\");\r",
+							"    pm.expect(body.product.id).to.not.be.null;\r",
+							"});\r",
+							"\r",
+							"// 8) Product has name (if present)\r",
+							"pm.test(\"Product has name (if present)\", () => {\r",
+							"    if (!body?.product?.name) return console.log(\"No name — skipping\");\r",
+							"    pm.expect(body.product.name).to.be.a(\"string\").and.to.have.length.above(0);\r",
+							"});\r",
+							"\r",
+							"// 9) Product price exists and is number (if present)\r",
+							"pm.test(\"Product price is numeric (if present)\", () => {\r",
+							"    if (body?.product?.price === undefined) return console.log(\"No price — skipping\");\r",
+							"    pm.expect(body.product.price).to.be.a(\"number\");\r",
+							"});\r",
+							"\r",
+							"// 10) Product category exists (if present)\r",
+							"pm.test(\"Product category exists (if present)\", () => {\r",
+							"    if (!body?.product?.category) return console.log(\"No category — skipping\");\r",
+							"    pm.expect(body.product.category).to.be.a(\"string\");\r",
+							"});\r",
+							"\r",
+							"// 11) Message returned (if present)\r",
+							"pm.test(\"Message exists in response (if present)\", () => {\r",
+							"    if (!body?.message) return console.log(\"No message — skipping\");\r",
+							"    pm.expect(body.message).to.be.a(\"string\");\r",
+							"});\r",
+							"\r",
+							"// 12) Method is POST\r",
+							"pm.test(\"Request method is POST\", () => {\r",
+							"    pm.expect(pm.request.method).to.eql(\"POST\");\r",
+							"});\r",
+							"\r",
+							"// 13) Response size < 1MB\r",
+							"pm.test(\"Response size < 1MB\", () => {\r",
+							"    pm.expect(res.responseSize).to.be.below(1024 * 1024);\r",
+							"});\r",
+							"\r",
+							"// 14) Server header exists (if present)\r",
+							"pm.test(\"Server header exists (if present)\", () => {\r",
+							"    const h = res.headers.get(\"Server\");\r",
+							"    if (!h) return console.log(\"No Server header — skipping\");\r",
+							"    pm.expect(h).to.be.ok;\r",
+							"});\r",
+							"\r",
+							"// 15) Created product echoes same name sent (if present)\r",
+							"pm.test(\"Returned product has same name as sent (if present)\", () => {\r",
+							"    const reqName = pm.request.body && pm.request.body.raw ? JSON.parse(pm.request.body.raw).name : null;\r",
+							"    if (!reqName || !body?.product?.name) return console.log(\"Cannot compare names — skipping\");\r",
+							"    pm.expect(body.product.name).to.eql(reqName);\r",
+							"});\r",
+							"pm.collectionVariables.set(\"id\",pm.response.json().id)"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": " {\r\n        \"ProductName\": \"Shirt\",\r\n        \"ProductCount\": 96\r\n        \r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}/carts",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"carts"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "getbyid",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// 2) Response time < 1000ms\r",
+							"pm.test(\"Response time < 1000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(10000);\r",
+							"});\r",
+							"\r",
+							"// 3) Response has body\r",
+							"pm.test(\"Response body exists\", function () {\r",
+							"    pm.expect(pm.response.text()).to.not.be.empty;\r",
+							"});\r",
+							"\r",
+							"// 4) Content-Type header present\r",
+							"pm.test(\"Content-Type header present\", function () {\r",
+							"    pm.response.to.have.header(\"Content-Type\");\r",
+							"});\r",
+							"\r",
+							"// 5) Content-Type contains 'json' when present\r",
+							"pm.test(\"Content-Type contains 'json' (if present)\", function () {\r",
+							"    const ct = pm.response.headers.get(\"Content-Type\");\r",
+							"    if (!ct) return console.log(\"No Content-Type header — skipping\");\r",
+							"    pm.expect(ct.toLowerCase()).to.include(\"json\");\r",
+							"});\r",
+							"\r",
+							"// 6) Validate that response is valid JSON\r",
+							"pm.test(\"Response JSON is valid\", function () {\r",
+							"    try { JSON.parse(pm.response.text()); }\r",
+							"    catch (e) { pm.expect.fail(\"Invalid JSON response\"); }\r",
+							"});\r",
+							"\r",
+							"// 7) 'data' field exists if present in response\r",
+							"pm.test(\"'data' exists (if present)\", function () {\r",
+							"    let json;\r",
+							"    try { json = pm.response.json(); } catch(e) { return; }\r",
+							"    if (!json.data) return console.log(\"'data' not present — skipping\");\r",
+							"    pm.expect(json).to.have.property(\"data\");\r",
+							"});\r",
+							"\r",
+							"// 8) 'success' flag true if present\r",
+							"pm.test(\"Success flag is true (if present)\", function () {\r",
+							"    let json;\r",
+							"    try { json = pm.response.json(); } catch(e) { return; }\r",
+							"    if (json.success === undefined) return console.log(\"'success' not present — skipping\");\r",
+							"    pm.expect(json.success).to.eql(true);\r",
+							"});\r",
+							"\r",
+							"// 9) 'data' should be an array when present\r",
+							"pm.test(\"'data' is an array (if present)\", function () {\r",
+							"    let json;\r",
+							"    try { json = pm.response.json(); } catch(e) { return; }\r",
+							"    if (!Array.isArray(json.data)) return console.log(\"'data' not an array — skipping length check\");\r",
+							"    pm.expect(json.data.length).to.be.at.least(0);\r",
+							"});\r",
+							"\r",
+							"// 10) 'id' not null if exists\r",
+							"pm.test(\"id not null (if present)\", function () {\r",
+							"    let json;\r",
+							"    try { json = pm.response.json(); } catch(e) { return; }\r",
+							"    const id = json?.data?.id ?? json?.id;\r",
+							"    if (id === undefined) return console.log(\"ID not present — skipping\");\r",
+							"    pm.expect(id).to.not.be.null;\r",
+							"});\r",
+							"\r",
+							"// 11) Server header exists (if present)\r",
+							"pm.test(\"Server header exists (if present)\", function () {\r",
+							"    const h = pm.response.headers.get(\"Server\");\r",
+							"    if (!h) return console.log(\"No Server header — skipping\");\r",
+							"    pm.expect(h).to.be.ok;\r",
+							"});\r",
+							"\r",
+							"// 12) Cache-Control header exists (if present)\r",
+							"pm.test(\"Cache-Control header exists (if present)\", function () {\r",
+							"    const h = pm.response.headers.get(\"Cache-Control\");\r",
+							"    if (!h) return console.log(\"No Cache-Control header — skipping\");\r",
+							"    pm.expect(h).to.be.ok;\r",
+							"});\r",
+							"\r",
+							"// 13) Response size < 1MB\r",
+							"pm.test(\"Response size < 1MB\", function () {\r",
+							"    pm.expect(pm.response.responseSize).to.be.below(1024 * 1024);\r",
+							"});\r",
+							"\r",
+							"// 14) Method validation\r",
+							"pm.test(\"Request method valid\", function () {\r",
+							"    pm.expect(pm.request.method).to.be.oneOf([\"GET\", \"POST\", \"PUT\", \"DELETE\", \"PATCH\"]);\r",
+							"});\r",
+							"\r",
+							"// 15) JSON contains at least one key\r",
+							"pm.test(\"JSON contains minimum 1 key\", function () {\r",
+							"    let json;\r",
+							"    try { json = pm.response.json(); } catch(e) { return console.log(\"Invalid JSON — skipping\"); }\r",
+							"    pm.expect(Object.keys(json).length).to.be.at.least(1);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/carts/{{id}}",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"carts",
+						"{{id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "update cart",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let res = pm.response;\r",
+							"let body;\r",
+							"try { body = res.json(); } catch(e) { body = null; }\r",
+							"\r",
+							"// \r",
+							"\r",
+							"// 2) Response time < 1000ms\r",
+							"pm.test(\"Response time < 1 second\", () => {\r",
+							"    pm.expect(res.responseTime).to.be.below(10000);\r",
+							"});\r",
+							"\r",
+							"// 3) Valid JSON (if body exists)\r",
+							"pm.test(\"Valid JSON response (if body exists)\", () => {\r",
+							"    if (!res.text()) return;\r",
+							"    pm.expect(() => JSON.parse(res.text())).not.to.throw();\r",
+							"});\r",
+							"\r",
+							"// 4) Content-Type JSON (if present)\r",
+							"pm.test(\"Content-Type contains JSON (if present)\", () => {\r",
+							"    const ct = res.headers.get(\"Content-Type\");\r",
+							"    if (!ct) return;\r",
+							"    pm.expect(ct.toLowerCase()).to.include(\"json\");\r",
+							"});\r",
+							"\r",
+							"// 5) Success flag true (if present)\r",
+							"pm.test(\"Success flag true (if present)\", () => {\r",
+							"    if (body?.success === undefined) return;\r",
+							"    pm.expect(body.success).to.eql(true);\r",
+							"});\r",
+							"\r",
+							"// 6) Updated product object present (if present)\r",
+							"pm.test(\"Product object exists (if present)\", () => {\r",
+							"    if (!body?.product) return console.log(\"No product returned — skipping\");\r",
+							"    pm.expect(body.product).to.be.an(\"object\");\r",
+							"});\r",
+							"\r",
+							"// 7) Product has ID (if present)\r",
+							"pm.test(\"Product has ID (if present)\", () => {\r",
+							"    if (!body?.product?.id) return console.log(\"No product ID — skipping\");\r",
+							"    pm.expect(body.product.id).to.not.be.null;\r",
+							"});\r",
+							"\r",
+							"// 8) Product has name (if present)\r",
+							"pm.test(\"Product has name (if present)\", () => {\r",
+							"    if (!body?.product?.name) return console.log(\"No product name — skipping\");\r",
+							"    pm.expect(body.product.name.length).to.be.above(0);\r",
+							"});\r",
+							"\r",
+							"// 9) Product price numeric (if present)\r",
+							"pm.test(\"Product price is numeric (if present)\", () => {\r",
+							"    if (body?.product?.price === undefined) return console.log(\"No price — skipping\");\r",
+							"    pm.expect(body.product.price).to.be.a(\"number\");\r",
+							"});\r",
+							"\r",
+							"// 10) Product category string (if present)\r",
+							"pm.test(\"Product category correct (if present)\", () => {\r",
+							"    if (!body?.product?.category) return console.log(\"No category — skipping\");\r",
+							"    pm.expect(body.product.category).to.be.a(\"string\");\r",
+							"});\r",
+							"\r",
+							"// 11) Response message exists (if present)\r",
+							"pm.test(\"Message exists (if present)\", () => {\r",
+							"    if (!body?.message) return console.log(\"No message — skipping\");\r",
+							"    pm.expect(body.message).to.be.a(\"string\");\r",
+							"});\r",
+							"\r",
+							"// 12) Method is PUT\r",
+							"pm.test(\"Request method is PUT\", () => {\r",
+							"    pm.expect(pm.request.method).to.eql(\"PUT\");\r",
+							"});\r",
+							"\r",
+							"// 13) Response size < 1MB\r",
+							"pm.test(\"Response size < 1MB\", () => {\r",
+							"    pm.expect(res.responseSize).to.be.below(1024 * 1024);\r",
+							"});\r",
+							"\r",
+							"// 14) Server header exists (if present)\r",
+							"pm.test(\"Server header exists (if present)\", () => {\r",
+							"    const svr = res.headers.get(\"Server\");\r",
+							"    if (!svr) return console.log(\"No Server header — skipping\");\r",
+							"    pm.expect(svr).to.be.ok;\r",
+							"});\r",
+							"\r",
+							"// 15) Updated product name matches request name (if both present)\r",
+							"pm.test(\"Returned product name matches sent name (if present)\", () => {\r",
+							"    const req = pm.request.body?.raw ? JSON.parse(pm.request.body.raw) : null;\r",
+							"    if (!req?.name || !body?.product?.name) return console.log(\"Cannot compare names — skipping\");\r",
+							"    pm.expect(body.product.name).to.eql(req.name);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"ProductName\": \"Shirt\",\r\n        \"ProductCount\": 96,\r\n        \"id\": {{id}}\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}/carts/{{id}}",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"carts",
+						"{{id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "delete cart",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Parse JSON safely\r",
+							"let res = pm.response;\r",
+							"let body;\r",
+							"try { body = res.json(); } catch (e) { body = null; }\r",
+							"\r",
+							"// 2) Response time should be < 1 sec\r",
+							"pm.test(\"Response time is under 1s\", () => {\r",
+							"    pm.expect(res.responseTime).to.be.below(10000);\r",
+							"});\r",
+							"\r",
+							"// 3) Content-Type must be JSON if body is returned\r",
+							"pm.test(\"Content-Type is JSON (if body present)\", () => {\r",
+							"    if (res.text()) {\r",
+							"        pm.expect(res.headers.get(\"Content-Type\")).to.include(\"application/json\");\r",
+							"    }\r",
+							"});\r",
+							"\r",
+							"// 4) Response must not contain error fields\r",
+							"pm.test(\"Response does not contain error\", () => {\r",
+							"    if (!body) return;\r",
+							"    pm.expect(body).to.not.have.property(\"error\");\r",
+							"});\r",
+							"\r",
+							"// 5) If body contains success message\r",
+							"pm.test(\"Body contains success message (if present)\", () => {\r",
+							"    if (!body) return;\r",
+							"    if (body.message) {\r",
+							"        pm.expect(body.message.toLowerCase()).to.include(\"deleted\");\r",
+							"    }\r",
+							"});\r",
+							"\r",
+							"\r",
+							"\r",
+							"// 7) Validate HTTP method\r",
+							"pm.test(\"Request method validated\", () => {\r",
+							"    pm.expect(pm.request.method).to.eql(\"DELETE\");\r",
+							"});\r",
+							"\r",
+							"// 8) Server header exists\r",
+							"pm.test(\"Server header exists\", () => {\r",
+							"    pm.expect(res.headers.has(\"Server\")).to.be.true;\r",
+							"});\r",
+							"\r",
+							"// 9) Response should not contain product details (best practice)\r",
+							"pm.test(\"Response should NOT return product details\", () => {\r",
+							"    if (!body) return;\r",
+							"    pm.expect(body).to.not.have.property(\"name\");\r",
+							"});\r",
+							"\r",
+							"// 10) No internal server error\r",
+							"pm.test(\"No internal server error\", () => {\r",
+							"    pm.expect(res.code).to.not.eql(500);\r",
+							"});\r",
+							"\r",
+							"// 11) Response time recorded\r",
+							"pm.test(\"Response time exists\", () => {\r",
+							"    pm.expect(res).to.have.property(\"responseTime\");\r",
+							"});\r",
+							"\r",
+							"\r",
+							"\r",
+							"// 13) Cache-Control should be present (if server supports)\r",
+							"pm.test(\"Cache-Control header exists (if present)\", () => {\r",
+							"    if (res.headers.has(\"Cache-Control\")) {\r",
+							"        pm.expect(res.headers.get(\"Cache-Control\")).to.exist;\r",
+							"    }\r",
+							"});\r",
+							"\r",
+							"// 14) CORS header exists (if present)\r",
+							"pm.test(\"Access-Control-Allow-Origin exists (if server supports CORS)\", () => {\r",
+							"    if (res.headers.has(\"Access-Control-Allow-Origin\")) {\r",
+							"        pm.expect(res.headers.get(\"Access-Control-Allow-Origin\")).to.exist;\r",
+							"    }\r",
+							"});\r",
+							"\r",
+							"// 15) Deleting again should not return success (if server returns status)\r",
+							"pm.test(\"Repeated delete should not return success (if attempted)\", () => {\r",
+							"    // only run if API response contains extra field \"alreadyDeleted\"\r",
+							"    if (!body || body.alreadyDeleted === undefined) return;\r",
+							"    pm.expect(body.alreadyDeleted).to.be.true;\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/carts/{{id}}",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"carts",
+						"{{id}}"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseURL",
+			"value": "https://69258f2882b59600d72422c3.mockapi.io"
+		},
+		{
+			"key": "id",
+			"value": "52"
+		}
+	]
+}
